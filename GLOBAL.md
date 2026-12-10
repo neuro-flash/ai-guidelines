@@ -61,7 +61,8 @@ Depending on the language of the files you modify, also apply (checked out as de
 - Log `context.userId` and `context.requestId`. Generate the request id if missing, propagate it via the `X-REQUEST-ID` header and return it in the response.
 - Avoid personal data (email, name) in logs.
 - Error logs trigger alerts, so only use them when a developer must act, e.g. failed DB connection, invalid DB query, or bad request to an external API.
-- Use at most a warning for anything that repairs itself or doesn't need developer action. Client errors (400, 401, etc.) never log errors.
+- Use at most a warning for anything that repairs itself or doesn't need developer action. Client errors (400, 401, etc.) on normal endpoints never log errors, only a warning or no log if the response is clear enough.
+- Exception: webhook and event endpoints (Stripe, Langfuse, Pub/Sub, etc.) log invalid signatures, headers or payloads as error, since they indicate a misconfiguration or an attack.
 
 # Prompts
 
