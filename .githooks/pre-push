@@ -1,0 +1,33 @@
+#!/bin/sh
+# local-review gate: refuses a push when the tip of a pushed branch has no review receipt
+# (git note in refs/notes/local-review, written by write-receipt.mjs). It only checks, it never reviews.
+# Setup and usage: https://app.clickup.com/4640570/docs/4dktu-50315
+# WIP: LOCAL_REVIEW_SKIP=1 git push, or git push --no-verify.
+if [ "$LOCAL_REVIEW_SKIP" = 1 ]; then
+  echo 'local-review: check skipped (LOCAL_REVIEW_SKIP=1)' >&2
+  exit 0
+fi
+
+missing=
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case $local_sha in *[!0]*) ;; *) continue ;; esac # branch deletion
+  case $remote_ref in refs/heads/*) ;; *) continue ;; esac # tags, notes
+  [ "$local_sha" = "$remote_sha" ] && continue
+  if [ "refs/remotes/$1/${remote_ref#refs/heads/}" = "$(git symbolic-ref -q "refs/remotes/$1/HEAD" 2>/dev/null)" ]; then
+    # The default branch takes no unreviewed commit, also none a skipped push put on another branch.
+    git merge-base --is-ancestor "$local_sha" "refs/remotes/$1/HEAD" && continue
+  else
+    # Nothing new: every commit is already on a remote, e.g. a new branch at main.
+    new=$(git rev-list -n 1 "$local_sha" --not --remotes) && [ -z "$new" ] && continue
+  fi
+  # The receipt must name this commit: notes.rewriteRef copies notes onto amended commits.
+  git notes --ref=local-review show "$local_sha" 2>/dev/null | grep -q "\"reviewed\": \"$local_sha\"" && continue
+  missing="$missing  ${remote_ref#refs/heads/} $(git rev-parse --short "$local_sha")
+"
+done
+
+[ -z "$missing" ] && exit 0
+printf 'local-review: no review receipt for\n%s' "$missing" >&2
+echo 'Fix: run the local-review flow ("Review before a push"), then push again. Guide: https://app.clickup.com/4640570/docs/4dktu-50315' >&2
+echo 'WIP: LOCAL_REVIEW_SKIP=1 git push (or git push --no-verify)' >&2
+exit 1
