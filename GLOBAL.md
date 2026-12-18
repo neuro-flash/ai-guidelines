@@ -32,6 +32,9 @@ Depending on the language of the files you modify, also apply (checked out as de
 
 # Pull requests
 
+- For a requested review or a required pre-push review, use [local-review](skills/local-review/SKILL.md) from `~/.nf-ai-guidelines`. For neuroflash PR titles, descriptions, priorities and labels use [nf-pr](skills/nf-pr/SKILL.md). Their GitHub formatting includes severity and priority icons.
+- If the skills are missing or an old copy is installed, offer the [one-time setup](SETUP.md#pull-request-skills). Never install on session start. Respect project requirements and flag conflicts with a project copy before reviewing.
+- Draft first. Wait for explicit approval before posting or editing anything on GitHub. On someone else's PR, leave the branch and PR metadata unchanged.
 - "Assign a PR to someone" means request them as reviewer. Never use the PR assignee functionality.
 - After committing and pushing, check for an open PR on the branch and update its description if needed.
 - One feature per PR. Larger cleanups, extra functionality or mass reformatting go into a separate branch/PR.
